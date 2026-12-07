@@ -1,6 +1,7 @@
 package yag_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -373,4 +374,65 @@ func TestParser_Parse_Env_ErrorNotSwallowed(t *testing.T) {
 
 	// Then
 	require.Error(t, err)
+}
+
+func TestParser_ParseEnv_ErrorNamesEnvVar(t *testing.T) {
+	// Given
+	testErr := errors.New("test error")
+	val := &failingFlagValue{err: testErr}
+
+	y := yag.New()
+	y.Value(val, "test_value", "sets test value")
+	t.Setenv("TEST_VALUE", "test env value")
+
+	// When
+	err := y.ParseEnv()
+
+	// Then
+	require.EqualError(t, err, "invalid value for environment variable TEST_VALUE: test error")
+	require.ErrorIs(t, err, testErr)
+}
+
+func TestParser_Parse_Env_ErrorNamesEnvVar(t *testing.T) {
+	// Given
+	testErr := errors.New("test error")
+	val := &failingFlagValue{err: testErr}
+
+	y := yag.New()
+	y.Value(val, "test_value", "sets test value")
+	t.Setenv("TEST_VALUE", "test env value")
+
+	// When
+	err := y.Parse([]string{})
+
+	// Then
+	require.EqualError(t, err, "invalid value for environment variable TEST_VALUE: test error")
+	require.ErrorIs(t, err, testErr)
+}
+
+func TestParser_Parse_FromEnv_ErrorNamesEnvVar(t *testing.T) {
+	// Given
+	val := &failingFlagValue{err: errors.New("test error")}
+
+	y := yag.New()
+	y.Value(val, "test_value", "sets test value", yag.FromEnv("different_test_env"))
+	t.Setenv("different_test_env", "test env value")
+
+	// When
+	err := y.Parse([]string{})
+
+	// Then
+	require.EqualError(t, err, "invalid value for environment variable different_test_env: test error")
+}
+
+type failingFlagValue struct {
+	err error
+}
+
+func (ffv *failingFlagValue) Set(_ string) error {
+	return ffv.err
+}
+
+func (*failingFlagValue) String() string {
+	return ""
 }
