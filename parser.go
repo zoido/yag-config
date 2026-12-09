@@ -172,7 +172,7 @@ func (y *Parser) doParseEnv() error {
 		envValue, envIsSet := os.LookupEnv(v.envName)
 		if envIsSet && !v.flag.isSet() {
 			if err := v.flag.Set(envValue); err != nil {
-				return err
+				return fmt.Errorf("invalid value for environment variable %s: %w", v.envName, err)
 			}
 		}
 	}
