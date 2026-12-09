@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/zoido/yag-config/compare/v1.0.1...v1.1.0) (2026-12-09)
+
+
+### Features
+
+* Name the environment variable in errors for invalid values ([#100](https://github.com/zoido/yag-config/issues/100)) ([9ea40df](https://github.com/zoido/yag-config/commit/9ea40df60a0c5058e4693c14c5137ab6de2071ee))
+
 ## [1.0.1](https://github.com/zoido/yag-config/compare/v1.0.0...v1.0.1) (2026-10-28)
 
 
